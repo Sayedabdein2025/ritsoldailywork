@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ 'Edit User' if row else 'Add User' }}</h2>
+</div>
+
+<div class="card" style="max-width:600px">
+    <form method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Username</label>
+                <input class="form-control" name="username" value="{{ (row.Username or '') if row else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label>{{ 'New Password (leave blank to keep)' if row else 'Password' }}</label>
+                <input class="form-control" type="password" name="password"
+                       {{ '' if row else 'required' }}>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input class="form-control" name="fullname" value="{{ (row.FullName or '') if row else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input class="form-control" type="email" name="email" value="{{ (row.Email or '') if row else '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Role</label>
+                <select class="form-control" name="role" required>
+                    <option value="user" {% if row and row.Role == 'user' %}selected{% endif %}>User</option>
+                    <option value="manager" {% if row and row.Role == 'manager' %}selected{% endif %}>Manager</option>
+                    <option value="admin" {% if row and row.Role == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+            {% if row %}
+            <div class="form-group">
+                <label>Active</label>
+                <select class="form-control" name="isactive">
+                    <option value="1" {% if row.IsActive %}selected{% endif %}>Active</option>
+                    <option value="0" {% if not row.IsActive %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Update' if row else 'Add' }} User</button>
+        <a href="{{ url_for('users') }}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

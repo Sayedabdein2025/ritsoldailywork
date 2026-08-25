@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Users Management</h2>
+        <p class="muted">Manage system users and their roles (Admin only)</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_user') }}" class="btn btn-primary">+ Add User</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+            {% for r in rows %}
+            <tr>
+                <td><strong>{{ r.Username }}</strong></td>
+                <td>{{ r.FullName or '—' }}</td>
+                <td>{{ r.Email or '—' }}</td>
+                <td>
+                    {% if r.Role == 'admin' %}
+                    <span class="badge badge-progress">{{ r.Role }}</span>
+                    {% elif r.Role == 'manager' %}
+                    <span class="badge badge-open">{{ r.Role }}</span>
+                    {% else %}
+                    <span class="badge badge-completed">{{ r.Role }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ 'Yes' if r.IsActive else 'No' }}</td>
+                <td>{{ r.CreatedAt.strftime('%Y-%m-%d') if r.CreatedAt else '—' }}</td>
+                <td>
+                    <a href="{{ url_for('edit_user', id=r.UserID) }}" class="btn btn-sm btn-outline">Edit</a>
+                    {% if r.Username != 'admin' %}
+                    <a href="{{ url_for('delete_user', id=r.UserID) }}"
+                       class="btn btn-sm btn-danger confirm-delete">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center">No users found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

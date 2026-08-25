@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Dashboard</h2>
+        <p class="muted">Overview and monthly analytics</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="card-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">&#128196;</div>
+        <div class="stat-info">
+            <h3>Tickets</h3>
+            <div class="num">{{ stats.tickets }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">&#128188;</div>
+        <div class="stat-info">
+            <h3>Projects</h3>
+            <div class="num">{{ stats.projects }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">&#128172;</div>
+        <div class="stat-info">
+            <h3>Meetings</h3>
+            <div class="num">{{ stats.meetings }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">&#128260;</div>
+        <div class="stat-info">
+            <h3>Renewals</h3>
+            <div class="num">{{ stats.renewals }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Chart -->
+<div class="card">
+    <h3 style="margin-top:0">Monthly Activity ({{ months_labels[0] }} - {{ months_labels[-1] }})</h3>
+    <div class="chart-container">
+        <canvas id="dashChart"></canvas>
+    </div>
+</div>
+
+<!-- Quick Actions & Recent -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+    <div class="card">
+        <h3 style="margin-top:0">Quick Actions</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <a href="{{ url_for('add_ticket') }}" class="btn btn-primary btn-sm">+ New Ticket</a>
+            <a href="{{ url_for('add_project') }}" class="btn btn-success btn-sm">+ New Project</a>
+            <a href="{{ url_for('add_meeting') }}" class="btn btn-warning btn-sm">+ New Meeting</a>
+            <a href="{{ url_for('add_renewal') }}" class="btn btn-outline btn-sm">+ New Renewal</a>
+            <a href="{{ url_for('add_company') }}" class="btn btn-outline btn-sm">+ New Company</a>
+        </div>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0">System Info</h3>
+        <table style="width:auto">
+            <tr><td style="border:none;padding:4px 0"><strong>User:</strong></td><td style="border:none;padding:4px 8px">{{ current_user.fullname or current_user.username }}</td></tr>
+            <tr><td style="border:none;padding:4px 0"><strong>Role:</strong></td><td style="border:none;padding:4px 8px">{{ current_user.role|title }}</td></tr>
+            <tr><td style="border:none;padding:4px 0"><strong>Companies:</strong></td><td style="border:none;padding:4px 8px">{{ companies_count if companies_count else '—' }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="recent-grid">
+    <div class="recent-card">
+        <h3>Recent Tickets</h3>
+        {% for t in recent_tickets %}
+        <div class="recent-item">
+            <div class="ri-date">{{ t.d or '' }}</div>
+            <div class="ri-text">{{ (t.descr or '')[:80] }}{% if (t.descr or '')|length > 80 %}...{% endif %}</div>
+        </div>
+        {% else %}
+        <div class="recent-item">No tickets yet</div>
+        {% endfor %}
+    </div>
+    <div class="recent-card">
+        <h3>Recent Projects</h3>
+        {% for p in recent_projects %}
+        <div class="recent-item">
+            <div class="ri-date">{{ p.d or '' }}</div>
+            <div class="ri-text">{{ (p.descr or '')[:80] }}{% if (p.descr or '')|length > 80 %}...{% endif %}</div>
+        </div>
+        {% else %}
+        <div class="recent-item">No projects yet</div>
+        {% endfor %}
+    </div>
+    <div class="recent-card">
+        <h3>Recent Meetings</h3>
+        {% for m in recent_meetings %}
+        <div class="recent-item">
+            <div class="ri-date">{{ m.d or '' }}</div>
+            <div class="ri-text">{{ (m.descr or '')[:80] }}{% if (m.descr or '')|length > 80 %}...{% endif %}</div>
+        </div>
+        {% else %}
+        <div class="recent-item">No meetings yet</div>
+        {% endfor %}
+    </div>
+    <div class="recent-card">
+        <h3>Recent Renewals</h3>
+        {% for r in recent_renewals %}
+        <div class="recent-item">
+            <div class="ri-date">{{ r.d or '' }}</div>
+            <div class="ri-text">{{ (r.descr or '')[:80] }}{% if (r.descr or '')|length > 80 %}...{% endif %}</div>
+        </div>
+        {% else %}
+        <div class="recent-item">No renewals yet</div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var ctx = document.getElementById("dashChart");
+    if (!ctx) return;
+    ctx = ctx.getContext("2d");
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: {{ months_labels|tojson }},
+            datasets: [
+                { label: "Tickets", data: {{ chart_data.tickets|tojson }},
+                  borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,0.08)",
+                  tension: 0.3, fill: true
+                },
+                { label: "Projects", data: {{ chart_data.projects|tojson }},
+                  borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.08)",
+                  tension: 0.3, fill: true
+                },
+                { label: "Meetings", data: {{ chart_data.meetings|tojson }},
+                  borderColor: "#ea580c", backgroundColor: "rgba(234,88,12,0.08)",
+                  tension: 0.3, fill: true
+                },
+                { label: "Renewals", data: {{ chart_data.renewals|tojson }},
+                  borderColor: "#7c3aed", backgroundColor: "rgba(124,58,237,0.08)",
+                  tension: 0.3, fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top" } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+});
+</script>
+
+{% endblock %}

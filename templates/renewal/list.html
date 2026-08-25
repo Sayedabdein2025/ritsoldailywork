@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Renewals</h2>
+        <p class="muted">Contracts and subscriptions renewals</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_renewal') }}" class="btn btn-outline">+ New Renewal</a>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card" style="padding:16px">
+    <form method="get" class="filter-bar">
+        <div class="form-group">
+            <label>Company</label>
+            <select name="company" class="form-control">
+                <option value="">All Companies</option>
+                {% for c in companies %}
+                <option value="{{ c.CompanyID }}"
+                    {% if sel_company == c.CompanyID|string %}selected{% endif %}>
+                    {{ c.CompanyName }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>From</label>
+            <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                {% for s in statuses %}
+                <option value="{{ s.StatusID }}" {% if sel_status == s.StatusID|string %}selected{% endif %}>
+                    {{ s.StatusName }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>To</label>
+            <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+        </div>
+        <div class="form-group" style="padding-top:22px">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a href="{{ url_for('renewal') }}" class="btn btn-outline btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.date }}</td>
+                <td>{{ r.CompanyName }}</td>
+                <td>
+                    {% if r.StatusName == 'Open' %}
+                    <span class="badge badge-open">{{ r.StatusName }}</span>
+                    {% elif r.StatusName == 'In Progress' %}
+                    <span class="badge badge-progress">{{ r.StatusName }}</span>
+                    {% elif r.StatusName == 'Completed' %}
+                    <span class="badge badge-completed">{{ r.StatusName }}</span>
+                    {% else %}
+                    <span class="badge badge-hold">{{ r.StatusName }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ (r.description or '')[:100] }}{% if (r.description or '')|length > 100 %}...{% endif %}</td>
+                <td>
+                    <a href="{{ url_for('edit_renewal', id=r[pk_name]) }}" class="btn btn-sm btn-outline">Edit</a>
+                    <a href="{{ url_for('delete_renewal', id=r[pk_name]) }}"
+                       class="btn btn-sm btn-danger confirm-delete">Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">No renewals found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

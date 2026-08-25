@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ 'Edit Ticket' if ticket else 'Add Ticket' }}</h2>
+</div>
+
+<div class="card" style="max-width:700px">
+    <form method="post">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Date</label>
+                <input class="form-control" type="date" name="date"
+                       value="{{ (ticket.TicketDate or '') if ticket else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label>Company</label>
+                <select class="form-control" name="company" required>
+                    {% for c in companies %}
+                    <option value="{{ c.CompanyID }}"
+                        {% if ticket and ticket.CompanyID == c.CompanyID %}selected{% endif %}>
+                        {{ c.CompanyName }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select class="form-control" name="status" required>
+                {% for s in statuses %}
+                <option value="{{ s.StatusID }}"
+                    {% if ticket and ticket.StatusID == s.StatusID %}selected{% endif %}>
+                    {{ s.StatusName }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Task Description</label>
+            <textarea class="form-control" name="task" rows="4" required>{{ (ticket.TaskDescription or '') if ticket else '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Update' if ticket else 'Save' }}</button>
+        <a href="{{ url_for('tickets') }}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

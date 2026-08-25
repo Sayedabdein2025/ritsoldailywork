@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Monthly Comparison</h2>
+        <p class="muted">Compare performance across different months</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="filter-bar">
+        <div class="form-group">
+            <label>Month 1</label>
+            <select id="month1" class="form-control">
+                {% for i in range(1,13) %}
+                <option value="{{ i }}">{{ i|month_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Month 2</label>
+            <select id="month2" class="form-control">
+                {% for i in range(1,13) %}
+                <option value="{{ i }}">{{ i|month_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Year</label>
+            <select id="year" class="form-control">
+                {% for y in range(2024, 2031) %}
+                <option value="{{ y }}" {% if y == now.year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="padding-top:22px">
+            <button id="compareBtn" class="btn btn-primary">Compare</button>
+        </div>
+    </div>
+</div>
+
+<div id="compareResults" style="display:none"></div>
+
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <h2>Welcome, {{ current_user.fullname or current_user.username }}!</h2>
+</div>
+
+<div class="card-grid">
+    <a href="{{ url_for('dashboard') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#128202; Dashboard</h3>
+        <p>Overview and statistics</p>
+    </a>
+    <a href="{{ url_for('tickets') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#128196; Tickets</h3>
+        <p>View and manage support tickets</p>
+    </a>
+    <a href="{{ url_for('projects') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#128188; Projects</h3>
+        <p>Manage ongoing and completed projects</p>
+    </a>
+    <a href="{{ url_for('meetings') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#128172; Meetings</h3>
+        <p>Track meetings and discussions</p>
+    </a>
+    <a href="{{ url_for('renewal') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#128260; Renewals</h3>
+        <p>Monitor renewals and subscriptions</p>
+    </a>
+    <a href="{{ url_for('companies') }}" class="card" style="display:block;text-decoration:none;color:inherit">
+        <h3 style="color:var(--primary)">&#127970; Companies</h3>
+        <p>Manage your companies and clients</p>
+    </a>
+</div>
+
+{% endblock %}
