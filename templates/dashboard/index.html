@@ -76,10 +76,8 @@
         <h3>Recent Tickets</h3>
         {% for t in recent_tickets %}
         <div class="recent-item">
-            <div class="ri-date">{{ t.d or '' }}</div>
-            <div class="ri-text">{{ (t.descr or '')[:80] }}{% if (t.descr or '')|length > 80 %}...{% endif %}</div>
-        </div>
-        {% else %}
+            <div class="ri-date">{{ t.d }}</div>
+            <div class="ri-text">{{ t.descr[:80] }}{% if t.descr|length > 80 %}...{% endif %}</div>
         <div class="recent-item">No tickets yet</div>
         {% endfor %}
     </div>
@@ -87,38 +85,32 @@
         <h3>Recent Projects</h3>
         {% for p in recent_projects %}
         <div class="recent-item">
-            <div class="ri-date">{{ p.d or '' }}</div>
-            <div class="ri-text">{{ (p.descr or '')[:80] }}{% if (p.descr or '')|length > 80 %}...{% endif %}</div>
+            <div class="ri-date">{{ p.d }}</div>
+            <div class="ri-text">{{ p.descr[:80] }}{% if p.descr|length > 80 %}...{% endif %}</div>
         </div>
         {% else %}
-        <div class="recent-item">No projects yet</div>
-        {% endfor %}
     </div>
     <div class="recent-card">
         <h3>Recent Meetings</h3>
         {% for m in recent_meetings %}
         <div class="recent-item">
-            <div class="ri-date">{{ m.d or '' }}</div>
-            <div class="ri-text">{{ (m.descr or '')[:80] }}{% if (m.descr or '')|length > 80 %}...{% endif %}</div>
+            <div class="ri-date">{{ m.d }}</div>
+            <div class="ri-text">{{ m.descr[:80] }}{% if m.descr|length > 80 %}...{% endif %}</div>
         </div>
         {% else %}
         <div class="recent-item">No meetings yet</div>
         {% endfor %}
-    </div>
-    <div class="recent-card">
         <h3>Recent Renewals</h3>
         {% for r in recent_renewals %}
         <div class="recent-item">
-            <div class="ri-date">{{ r.d or '' }}</div>
-            <div class="ri-text">{{ (r.descr or '')[:80] }}{% if (r.descr or '')|length > 80 %}...{% endif %}</div>
+            <div class="ri-date">{{ r.d }}</div>
+            <div class="ri-text">{{ r.descr[:80] }}{% if r.descr|length > 80 %}...{% endif %}</div>
         </div>
         {% else %}
         <div class="recent-item">No renewals yet</div>
         {% endfor %}
     </div>
 </div>
-
-<script>
 document.addEventListener("DOMContentLoaded", function () {
     var ctx = document.getElementById("dashChart");
     if (!ctx) return;

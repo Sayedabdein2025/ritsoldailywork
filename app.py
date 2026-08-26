@@ -84,10 +84,16 @@ def inject_now():
     return {"now": datetime.now()}
 
 # ────────────────────────── INIT ──────────────────────────
-try:
-    init_db()
-except Exception as e:
-    print(f"[DB Init Warning] {e}")
+import threading, socket
+_sock_timeout = socket.getdefaulttimeout()
+socket.setdefaulttimeout(5)
+def _init_db_async():
+    try:
+        init_db()
+    except Exception as e:
+        print(f"[DB Init Warning] {e}")
+threading.Thread(target=_init_db_async, daemon=True).start()
+socket.setdefaulttimeout(_sock_timeout)
 
 # ────────────────────────── USER MODEL ──────────────────────────
 class User(UserMixin):
@@ -197,10 +203,10 @@ def base_filtered_list(table, join_clause, alias, template, extra_selects=None):
 
     rows = []
     for r in raw:
-        row = {"id": r["_pk"], "date": r.get("_date") or "", "description": r.get("_text") or "",
-               "CompanyName": r.get("CompanyName") or "", "StatusName": r.get("StatusName") or ""}
+        row = {"id": r["_pk"], "date": r.get("_date", ""), "description": r.get("_text", ""),
+               "CompanyName": r["CompanyName"], "StatusName": r.get("StatusName", "")}
         for _, _, aname in extra_sels:
-            row[aname] = r.get(f"_{aname}") or ""
+            row[aname] = r.get(f"_{aname}", "")
         rows.append(row)
 
     return render_template(template,
@@ -215,7 +221,20 @@ def login():
     error = None
     if request.method == "POST":
         try:
-            conn = get_connection()
+            import mysql.connector, socket
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(3)
+            result = sock.connect_ex(('127.0.0.1', 33061))
+            sock.close()
+            if result != 0:
+                error = f"Cannot reach MySQL on port 33061 (code {result})"
+                return render_template("auth/login.html", error=error)
+            conn = mysql.connector.connect(
+                host="127.0.0.1", user="root",
+                password="Lattaptan@111",
+                database="dailyworkdb", port=33061,
+                connect_timeout=5
+            )
             cur = conn.cursor(dictionary=True)
             cur.execute("SELECT * FROM users WHERE Username=%s", (request.form["username"],))
             u = cur.fetchone()
@@ -282,7 +301,7 @@ def dashboard():
     months_labels = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     chart_data = {t: [0]*12 for t in ["tickets","projects","meetings","renewals"]}
     for t in ["tickets","projects","meetings","renewals"]:
-        for row in monthly.get(t, []):
+        for row in monthly[t]:
             chart_data[t][row["m"]-1] = row["cnt"]
 
     cur.execute("SELECT COUNT(*) AS cnt FROM companies")
@@ -290,19 +309,19 @@ def dashboard():
 
     # Recent items (dynamic column discovery)
     pkt = discover_pk("tickets"); dtc = guess_date_col("tickets"); txc = guess_text_col("tickets")
-    cur.execute(f"SELECT 'ticket' AS type, {pkt} AS id, {dtc or pkt} AS d, {txc or pkt} AS descr FROM tickets ORDER BY CreatedAt DESC LIMIT 5")
+    cur.execute(f"SELECT 'ticket' AS type, {pkt} AS id, {dtc or 'id'} AS d, {txc or 'id'} AS descr FROM tickets ORDER BY CreatedAt DESC LIMIT 5")
     recent_tickets = cur.fetchall()
 
     pkp = discover_pk("projects"); dpc = guess_date_col("projects"); tpc = guess_text_col("projects")
-    cur.execute(f"SELECT 'project' AS type, {pkp} AS id, {dpc or pkp} AS d, {tpc or pkp} AS descr FROM projects ORDER BY CreatedAt DESC LIMIT 5")
+    cur.execute(f"SELECT 'project' AS type, {pkp} AS id, {dpc or 'id'} AS d, {tpc or 'id'} AS descr FROM projects ORDER BY CreatedAt DESC LIMIT 5")
     recent_projects = cur.fetchall()
 
     pkm = discover_pk("meetings"); dmc = guess_date_col("meetings"); tmc = guess_text_col("meetings")
-    cur.execute(f"SELECT 'meeting' AS type, {pkm} AS id, {dmc or pkm} AS d, {tmc or pkm} AS descr FROM meetings ORDER BY CreatedAt DESC LIMIT 5")
+    cur.execute(f"SELECT 'meeting' AS type, {pkm} AS id, {dmc or 'id'} AS d, {tmc or 'id'} AS descr FROM meetings ORDER BY CreatedAt DESC LIMIT 5")
     recent_meetings = cur.fetchall()
 
     pkr = discover_pk("renewals"); drc = guess_date_col("renewals"); trc = guess_text_col("renewals")
-    cur.execute(f"SELECT 'renewal' AS type, {pkr} AS id, {drc or pkr} AS d, {trc or pkr} AS descr FROM renewals ORDER BY CreatedAt DESC LIMIT 5")
+    cur.execute(f"SELECT 'renewal' AS type, {pkr} AS id, {drc or 'id'} AS d, {trc or 'id'} AS descr FROM renewals ORDER BY CreatedAt DESC LIMIT 5")
     recent_renewals = cur.fetchall()
 
     conn.close()
@@ -680,7 +699,6 @@ def edit_user(id):
     cur = conn.cursor(dictionary=True)
     if request.method == "POST":
         pw = request.form.get("password")
-        is_active = 1 if request.form.get("isactive") == "1" else 0
         if pw:
             cur.execute("""
                 UPDATE users SET Username=%s, PasswordHash=%s, FullName=%s, Email=%s, Role=%s, IsActive=%s
@@ -691,7 +709,7 @@ def edit_user(id):
                 request.form["fullname"],
                 request.form["email"],
                 request.form["role"],
-                is_active,
+                1 if request.form.get("isactive") else 0,
                 id
             ))
         else:
@@ -703,7 +721,7 @@ def edit_user(id):
                 request.form["fullname"],
                 request.form["email"],
                 request.form["role"],
-                is_active,
+                1 if request.form.get("isactive") else 0,
                 id
             ))
         conn.commit()
@@ -778,13 +796,6 @@ def api_comparison():
     if not m1 or not m2:
         return jsonify({"error": "Select two months"}), 400
 
-    try:
-        m1_int, m2_int, y_int = int(m1), int(m2), int(y)
-        if not (1 <= m1_int <= 12 and 1 <= m2_int <= 12):
-            return jsonify({"error": "Invalid months selected"}), 400
-    except (ValueError, TypeError):
-        return jsonify({"error": "Invalid month or year parameters"}), 400
-
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
 
@@ -800,31 +811,31 @@ def api_comparison():
         cur.execute(f"""
             SELECT COUNT(*) AS cnt FROM {tname}
             WHERE YEAR({dcol}) = %s AND MONTH({dcol}) = %s
-        """, (y_int, m1_int))
+        """, (y, m1))
         c1 = cur.fetchone()["cnt"]
         cur.execute(f"""
             SELECT COUNT(*) AS cnt FROM {tname}
             WHERE YEAR({dcol}) = %s AND MONTH({dcol}) = %s
-        """, (y_int, m2_int))
+        """, (y, m2))
         c2 = cur.fetchone()["cnt"]
         result[tname] = {"month1": c1, "month2": c2}
 
     # Company-wise comparison
     cur.execute(f"""
         SELECT c.CompanyName,
-               CAST(SUM(CASE WHEN MONTH(t.TicketDate)=%s THEN 1 ELSE 0 END) AS SIGNED) AS m1,
-               CAST(SUM(CASE WHEN MONTH(t.TicketDate)=%s THEN 1 ELSE 0 END) AS SIGNED) AS m2
+               SUM(CASE WHEN MONTH(t.TicketDate)=%s THEN 1 ELSE 0 END) AS m1,
+               SUM(CASE WHEN MONTH(t.TicketDate)=%s THEN 1 ELSE 0 END) AS m2
         FROM tickets t JOIN companies c ON t.CompanyID=c.CompanyID
         WHERE YEAR(t.TicketDate)=%s
         GROUP BY c.CompanyName
-    """, (m1_int, m2_int, y_int))
+    """, (m1, m2, y))
     company_tickets = cur.fetchall()
 
     conn.close()
     return jsonify({
         "months": {
-            "m1": datetime(y_int, m1_int, 1).strftime("%B"),
-            "m2": datetime(y_int, m2_int, 1).strftime("%B")
+            "m1": datetime(int(y), int(m1), 1).strftime("%B"),
+            "m2": datetime(int(y), int(m2), 1).strftime("%B")
         },
         "data": result,
         "company_tickets": company_tickets

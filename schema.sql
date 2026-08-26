@@ -54,44 +54,29 @@ CREATE TABLE IF NOT EXISTS projects (
     ProjectID INT AUTO_INCREMENT PRIMARY KEY,
     ProjectDate DATE NOT NULL,
     CompanyID INT NOT NULL,
-    StatusID INT,
-    ProjectDescription TEXT,
     CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE,
-    FOREIGN KEY (StatusID) REFERENCES status(StatusID) ON DELETE SET NULL
+    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE
 );
-
--- ── Meetings ──
 CREATE TABLE IF NOT EXISTS meetings (
     MeetingID INT AUTO_INCREMENT PRIMARY KEY,
     MeetingDate DATE NOT NULL,
     CompanyID INT NOT NULL,
-    StatusID INT,
     MeetingIssue TEXT,
     CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE,
-    FOREIGN KEY (StatusID) REFERENCES status(StatusID) ON DELETE SET NULL
-);
+    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE
 
 -- ── Renewals ──
 CREATE TABLE IF NOT EXISTS renewals (
-    RenewalID INT AUTO_INCREMENT PRIMARY KEY,
-    RenewalDate DATE NOT NULL,
     CompanyID INT NOT NULL,
-    StatusID INT,
     Notes TEXT,
     CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE,
-    FOREIGN KEY (StatusID) REFERENCES status(StatusID) ON DELETE SET NULL
+    FOREIGN KEY (CompanyID) REFERENCES companies(CompanyID) ON DELETE CASCADE
 );
 
 -- ── Notifications ──
-CREATE TABLE IF NOT EXISTS notifications (
     NotificationID INT AUTO_INCREMENT PRIMARY KEY,
     UserID INT NOT NULL,
     Message TEXT NOT NULL,
-    Link VARCHAR(255),
-    IsRead TINYINT(1) DEFAULT 0,
     CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
 );

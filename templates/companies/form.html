@@ -9,25 +9,21 @@
     <form method="post">
         <div class="form-group">
             <label>Company Name</label>
-            <input class="form-control" name="name" value="{{ (row.CompanyName or '') if row else '' }}" required>
-        </div>
+            <input class="form-control" name="name" value="{{ row.CompanyName if row else '' }}" required>
         <div class="form-row">
             <div class="form-group">
                 <label>Phone</label>
-                <input class="form-control" name="phone" value="{{ (row.Phone or '') if row else '' }}">
+                <input class="form-control" name="phone" value="{{ row.Phone if row else '' }}">
             </div>
-            <div class="form-group">
                 <label>Email</label>
-                <input class="form-control" type="email" name="email" value="{{ (row.Email or '') if row else '' }}">
+                <input class="form-control" type="email" name="email" value="{{ row.Email if row else '' }}">
             </div>
         </div>
-        <div class="form-group">
             <label>Address</label>
-            <textarea class="form-control" name="address">{{ (row.Address or '') if row else '' }}</textarea>
+            <textarea class="form-control" name="address">{{ row.Address if row else '' }}</textarea>
         </div>
         <button type="submit" class="btn btn-primary">{{ 'Update' if row else 'Add' }} Company</button>
         <a href="{{ url_for('companies') }}" class="btn btn-outline">Cancel</a>
-    </form>
 </div>
 
 {% endblock %}

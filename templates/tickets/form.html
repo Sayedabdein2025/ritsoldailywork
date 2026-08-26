@@ -11,7 +11,7 @@
             <div class="form-group">
                 <label>Date</label>
                 <input class="form-control" type="date" name="date"
-                       value="{{ (ticket.TicketDate or '') if ticket else '' }}" required>
+                       value="{{ ticket.TicketDate if ticket else '' }}" required>
             </div>
             <div class="form-group">
                 <label>Company</label>
@@ -38,7 +38,7 @@
         </div>
         <div class="form-group">
             <label>Task Description</label>
-            <textarea class="form-control" name="task" rows="4" required>{{ (ticket.TaskDescription or '') if ticket else '' }}</textarea>
+            <textarea class="form-control" name="task" rows="4" required>{{ ticket.TaskDescription if ticket else '' }}</textarea>
         </div>
         <button type="submit" class="btn btn-primary">{{ 'Update' if ticket else 'Save' }}</button>
         <a href="{{ url_for('tickets') }}" class="btn btn-outline">Cancel</a>

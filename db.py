@@ -1,13 +1,15 @@
-import mysql.connector
-from werkzeug.security import generate_password_hash
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Lattaptan@111",
-        database="dailyworkdb",
-        port=33061
+    return psycopg2.connect(
+        DATABASE_URL,
+        cursor_factory=RealDictCursor,
+        sslmode="require"
+    )
     )
 
 def init_db():
@@ -70,10 +72,6 @@ def init_db():
         pass
     try:
         cur.execute("ALTER TABLE users ADD COLUMN Email VARCHAR(100) AFTER FullName")
-    except Exception:
-        pass
-    try:
-        cur.execute("ALTER TABLE users MODIFY COLUMN Role VARCHAR(20) DEFAULT 'user'")
     except Exception:
         pass
     try:
@@ -162,24 +160,6 @@ def init_db():
             FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
         )
     """)
-
-    # Migrate existing notifications table — add columns if missing
-    try:
-        cur.execute("ALTER TABLE notifications ADD COLUMN UserID INT AFTER NotificationID")
-    except Exception:
-        pass
-    try:
-        cur.execute("ALTER TABLE notifications ADD COLUMN Link VARCHAR(255) AFTER Message")
-    except Exception:
-        pass
-    try:
-        cur.execute("ALTER TABLE notifications ADD COLUMN IsRead TINYINT(1) DEFAULT 0 AFTER Link")
-    except Exception:
-        pass
-    try:
-        cur.execute("ALTER TABLE notifications ADD COLUMN CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP AFTER IsRead")
-    except Exception:
-        pass
 
     cur.execute("SELECT COUNT(*) AS cnt FROM status")
     if cur.fetchone()["cnt"] == 0:

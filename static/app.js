@@ -24,8 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
           }
           notifList.innerHTML = data.notifications.map(n => `
-            <div class="notif-item ${n.IsRead ? '' : 'unread'}" data-id="${n.NotificationID}" data-link="${n.Link || ''}">
-              <div class="notif-msg">${n.Message}</div>
+            <div class="notif-item ${n.IsRead ? '' : 'unread'}" data-id="${n.NotificationID}">
               <div class="notif-time">${n.CreatedAt}</div>
             </div>
           `).join("");
