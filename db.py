@@ -1,6 +1,7 @@
 import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from werkzeug.security import generate_password_hash
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -9,7 +10,6 @@ def get_connection():
         DATABASE_URL,
         cursor_factory=RealDictCursor,
         sslmode="require"
-    )
     )
 
 def init_db():
